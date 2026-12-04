@@ -1,0 +1,223 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-12-04T02:24:31.000Z",
+    "createdAt": "2026-12-04T02:23:54.356Z",
+    "versionId": "abd927b8-d485-4002-8437-28c10050b5ee",
+    "workflowId": "vturcFZjzcIS1MzP",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "tally-inmersion-aa",
+          "options": {}
+        },
+        "id": "a36c2183-ab8a-4bad-a727-be152eaad759",
+        "name": "Webhook Tally",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "webhookId": "b7a1c0de-0001-4000-8000-0000000000aa"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst fields = (body.data && body.data.fields) || [];\nconst out = { email: '', telefono: '', pagina_registro: '', vk_ad_id: '', utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', utm_term: '' };\nfor (const f of fields) {\n  if (f.type === 'INPUT_EMAIL') {\n    out.email = String(f.value || '').trim().toLowerCase();\n  } else if (f.type === 'INPUT_PHONE_NUMBER') {\n    out.telefono = f.value || '';\n  } else if (typeof f.label === 'string' && (f.label.indexOf('utm_') === 0 || f.label === 'pagina_registro' || f.label === 'vk_ad_id')) {\n    out[f.label] = f.value || '';\n  }\n}\nif (!out.email) { throw new Error('El registro de Tally no trae correo'); }\nreturn [{ json: out }];"
+        },
+        "id": "7cec9f4c-d0f1-4433-8982-ebc041decafa",
+        "name": "Preparar datos",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          240,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.flodesk.com/v1/subscribers",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBasicAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "User-Agent",
+                "value": "Autor de Exito (https://www.autordeexito.com)"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ email: $json.email, segment_ids: ['6b102a9a234101c20a609028'] }) }}",
+          "options": {}
+        },
+        "id": "b42d63fa-3e27-409c-b438-3795f972c037",
+        "name": "Flodesk - Agregar al segmento",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          480,
+          0
+        ],
+        "credentials": {
+          "httpBasicAuth": {
+            "id": "QvDqcChg1nnswrDt",
+            "name": "FLODESK ALEX"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook Tally": {
+        "main": [
+          [
+            {
+              "node": "Preparar datos",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Preparar datos": {
+        "main": [
+          [
+            {
+              "node": "Flodesk - Agregar al segmento",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "BE Online",
+    "name": "Version abd927b8",
+    "description": "",
+    "autosaved": true
+  },
+  "activeVersionId": "abd927b8-d485-4002-8437-28c10050b5ee",
+  "connections": {
+    "Webhook Tally": {
+      "main": [
+        [
+          {
+            "node": "Preparar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar datos": {
+      "main": [
+        [
+          {
+            "node": "Flodesk - Agregar al segmento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-04T02:23:34.130Z",
+  "id": "vturcFZjzcIS1MzP",
+  "isArchived": false,
+  "meta": null,
+  "name": "Alex - Registro Inmersión AA [DIC 2026] - Tally a Flodesk",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tally-inmersion-aa",
+        "options": {}
+      },
+      "id": "a36c2183-ab8a-4bad-a727-be152eaad759",
+      "name": "Webhook Tally",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b7a1c0de-0001-4000-8000-0000000000aa"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst fields = (body.data && body.data.fields) || [];\nconst out = { email: '', telefono: '', pagina_registro: '', vk_ad_id: '', utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', utm_term: '' };\nfor (const f of fields) {\n  if (f.type === 'INPUT_EMAIL') {\n    out.email = String(f.value || '').trim().toLowerCase();\n  } else if (f.type === 'INPUT_PHONE_NUMBER') {\n    out.telefono = f.value || '';\n  } else if (typeof f.label === 'string' && (f.label.indexOf('utm_') === 0 || f.label === 'pagina_registro' || f.label === 'vk_ad_id')) {\n    out[f.label] = f.value || '';\n  }\n}\nif (!out.email) { throw new Error('El registro de Tally no trae correo'); }\nreturn [{ json: out }];"
+      },
+      "id": "7cec9f4c-d0f1-4433-8982-ebc041decafa",
+      "name": "Preparar datos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.flodesk.com/v1/subscribers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Autor de Exito (https://www.autordeexito.com)"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.email, segment_ids: ['6b102a9a234101c20a609028'] }) }}",
+        "options": {}
+      },
+      "id": "b42d63fa-3e27-409c-b438-3795f972c037",
+      "name": "Flodesk - Agregar al segmento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "QvDqcChg1nnswrDt",
+          "name": "FLODESK ALEX"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "repo_name": "backupn8n",
+  "repo_owner": "infoandresrendoncol",
+  "repo_path": "backup/",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-04T02:23:34.145Z",
+      "createdAt": "2026-12-04T02:23:34.145Z",
+      "role": "workflow:owner",
+      "workflowId": "vturcFZjzcIS1MzP",
+      "projectId": "4KmSbENK2cGxsjaf"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-04T02:23:54.353Z",
+  "versionId": "abd927b8-d485-4002-8437-28c10050b5ee"
+}
