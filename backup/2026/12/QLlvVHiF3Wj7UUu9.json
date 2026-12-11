@@ -1,0 +1,362 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-12-10T15:25:35.000Z",
+    "createdAt": "2026-12-10T15:25:30.854Z",
+    "versionId": "09a47768-9334-49d5-b9e5-4c48a2eae6b6",
+    "workflowId": "QLlvVHiF3Wj7UUu9",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "sendflow-verano-herbal",
+          "options": {}
+        },
+        "name": "Webhook SendFlow",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "webhookId": "3ac780c7-ece5-4b21-9e97-b210981d6c0c",
+        "id": "0cf120f4-d071-4235-bb91-db92b7f29705"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "d9a769f0-febe-42ea-b2d0-552c50817763",
+                "name": "pixelId",
+                "value": "752439721767884",
+                "type": "string"
+              },
+              {
+                "id": "4152aeac-185f-48ee-b6f9-7d6acabf169d",
+                "name": "accessToken",
+                "value": "EAAKqsv4UUCABTALFS5K1KCKKQjqvE9MQFtghJLYe7BtZA2pBTKyUdDQHPu4lhK9BZCcEZAUSao7coO6Om9DbTcXSqmgsf7VC8ae3varlRgHo6yMm9VwtOMc8Wh2ZAnIH972NFU2MCQD8cSA4JhfudtNBQPEA2kSz6oZA4kkUrCpWZBuRor0qyMofUVKUxTKKMtZAAZDZD",
+                "type": "string"
+              },
+              {
+                "id": "194b4515-d23e-47e3-9fb3-5dee9c1beb0a",
+                "name": "eventName",
+                "value": "Lead",
+                "type": "string"
+              },
+              {
+                "id": "eb94609d-47b2-43e8-ab89-4d287cbfc98c",
+                "name": "testEventCode",
+                "value": "",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "name": "Config",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          224,
+          0
+        ],
+        "id": "3e2f3002-0211-48c5-bffd-c6b542df2063"
+      },
+      {
+        "parameters": {
+          "jsCode": "const cfg = $('Config').first().json;\nconst raw = $('Webhook SendFlow').first().json;\nconst payload = raw.body || raw;\nconst evText = JSON.stringify(payload.event || payload.type || '');\nif (evText !== '\"\"' && !/members\\.added/.test(evText)) return [];\nconst phones = new Set();\nconst walk = (v, k = '') => {\n  if (v == null) return;\n  if (typeof v === 'string') {\n    if (/group|gid|release|account/i.test(k)) return;\n    const m = v.match(/^\\+?(\\d{10,15})(@s\\.whatsapp\\.net|@c\\.us|@lid)?$/);\n    if (m) phones.add(m[1]);\n    return;\n  }\n  if (Array.isArray(v)) return v.forEach(x => walk(x, k));\n  if (typeof v === 'object') for (const [kk, x] of Object.entries(v)) walk(x, kk);\n};\nwalk(payload.data ?? payload);\nconst groupId = (JSON.stringify(payload).match(/(\\d{15,20})@g\\.us/) || [])[1] || 'grupo';\nreturn [...phones].map(p => ({ json: { phone: p, eventId: 'sf_' + groupId + '_' + p, eventTime: Math.floor(Date.now()/1000) } }));"
+        },
+        "name": "Extraer teléfonos",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          448,
+          0
+        ],
+        "id": "ce274bbc-3427-4b66-99a1-2648db675d08"
+      },
+      {
+        "parameters": {
+          "type": "SHA256",
+          "value": "={{ $json.phone }}",
+          "dataPropertyName": "phHash"
+        },
+        "name": "Hash SHA256",
+        "type": "n8n-nodes-base.crypto",
+        "typeVersion": 1,
+        "position": [
+          672,
+          0
+        ],
+        "id": "a93d837a-72a3-4800-ae7d-c793190575de"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=https://graph.facebook.com/v21.0/{{ $('Config').first().json.pixelId }}/events",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "access_token",
+                "value": "={{ $('Config').first().json.accessToken }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify(Object.assign({ data: [{ event_name: $('Config').first().json.eventName, event_time: $json.eventTime, event_id: $json.eventId, action_source: 'chat', user_data: { ph: [$json.phHash], external_id: [$json.phHash] }, custom_data: { content_name: 'GEN DIC 2026 Laboratorio herbal Botiquin de verano', lead_source: 'sendflow_whatsapp_group' } }] }, $('Config').first().json.testEventCode ? { test_event_code: $('Config').first().json.testEventCode } : {})) }}",
+          "options": {}
+        },
+        "name": "Enviar a Meta CAPI",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          880,
+          0
+        ],
+        "id": "b0df3683-0501-49d6-9794-3de7c1d113a3"
+      }
+    ],
+    "connections": {
+      "Webhook SendFlow": {
+        "main": [
+          [
+            {
+              "node": "Config",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Config": {
+        "main": [
+          [
+            {
+              "node": "Extraer teléfonos",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extraer teléfonos": {
+        "main": [
+          [
+            {
+              "node": "Hash SHA256",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Hash SHA256": {
+        "main": [
+          [
+            {
+              "node": "Enviar a Meta CAPI",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "BE Online",
+    "name": "Version 09a47768",
+    "description": "",
+    "autosaved": true
+  },
+  "activeVersionId": "09a47768-9334-49d5-b9e5-4c48a2eae6b6",
+  "connections": {
+    "Webhook SendFlow": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Extraer teléfonos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer teléfonos": {
+      "main": [
+        [
+          {
+            "node": "Hash SHA256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash SHA256": {
+      "main": [
+        [
+          {
+            "node": "Enviar a Meta CAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-10T15:11:23.792Z",
+  "id": "QLlvVHiF3Wj7UUu9",
+  "isArchived": false,
+  "meta": null,
+  "name": "SendFlow → Meta CAPI (Lead) - Verano Herbal",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sendflow-verano-herbal",
+        "options": {}
+      },
+      "name": "Webhook SendFlow",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3ac780c7-ece5-4b21-9e97-b210981d6c0c",
+      "id": "0cf120f4-d071-4235-bb91-db92b7f29705"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9a769f0-febe-42ea-b2d0-552c50817763",
+              "name": "pixelId",
+              "value": "752439721767884",
+              "type": "string"
+            },
+            {
+              "id": "4152aeac-185f-48ee-b6f9-7d6acabf169d",
+              "name": "accessToken",
+              "value": "EAAKqsv4UUCABTALFS5K1KCKKQjqvE9MQFtghJLYe7BtZA2pBTKyUdDQHPu4lhK9BZCcEZAUSao7coO6Om9DbTcXSqmgsf7VC8ae3varlRgHo6yMm9VwtOMc8Wh2ZAnIH972NFU2MCQD8cSA4JhfudtNBQPEA2kSz6oZA4kkUrCpWZBuRor0qyMofUVKUxTKKMtZAAZDZD",
+              "type": "string"
+            },
+            {
+              "id": "194b4515-d23e-47e3-9fb3-5dee9c1beb0a",
+              "name": "eventName",
+              "value": "Lead",
+              "type": "string"
+            },
+            {
+              "id": "eb94609d-47b2-43e8-ab89-4d287cbfc98c",
+              "name": "testEventCode",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3e2f3002-0211-48c5-bffd-c6b542df2063"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst raw = $('Webhook SendFlow').first().json;\nconst payload = raw.body || raw;\nconst evText = JSON.stringify(payload.event || payload.type || '');\nif (evText !== '\"\"' && !/members\\.added/.test(evText)) return [];\nconst phones = new Set();\nconst walk = (v, k = '') => {\n  if (v == null) return;\n  if (typeof v === 'string') {\n    if (/group|gid|release|account/i.test(k)) return;\n    const m = v.match(/^\\+?(\\d{10,15})(@s\\.whatsapp\\.net|@c\\.us|@lid)?$/);\n    if (m) phones.add(m[1]);\n    return;\n  }\n  if (Array.isArray(v)) return v.forEach(x => walk(x, k));\n  if (typeof v === 'object') for (const [kk, x] of Object.entries(v)) walk(x, kk);\n};\nwalk(payload.data ?? payload);\nconst groupId = (JSON.stringify(payload).match(/(\\d{15,20})@g\\.us/) || [])[1] || 'grupo';\nreturn [...phones].map(p => ({ json: { phone: p, eventId: 'sf_' + groupId + '_' + p, eventTime: Math.floor(Date.now()/1000) } }));"
+      },
+      "name": "Extraer teléfonos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ce274bbc-3427-4b66-99a1-2648db675d08"
+    },
+    {
+      "parameters": {
+        "type": "SHA256",
+        "value": "={{ $json.phone }}",
+        "dataPropertyName": "phHash"
+      },
+      "name": "Hash SHA256",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a93d837a-72a3-4800-ae7d-c793190575de"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Config').first().json.pixelId }}/events",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "={{ $('Config').first().json.accessToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ data: [{ event_name: $('Config').first().json.eventName, event_time: $json.eventTime, event_id: $json.eventId, action_source: 'chat', user_data: { ph: [$json.phHash], external_id: [$json.phHash] }, custom_data: { content_name: 'GEN DIC 2026 Laboratorio herbal Botiquin de verano', lead_source: 'sendflow_whatsapp_group' } }] }, $('Config').first().json.testEventCode ? { test_event_code: $('Config').first().json.testEventCode } : {})) }}",
+        "options": {}
+      },
+      "name": "Enviar a Meta CAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "b0df3683-0501-49d6-9794-3de7c1d113a3"
+    }
+  ],
+  "pinData": {},
+  "repo_name": "backupn8n",
+  "repo_owner": "infoandresrendoncol",
+  "repo_path": "backup/",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-10T15:11:23.801Z",
+      "createdAt": "2026-12-10T15:11:23.801Z",
+      "role": "workflow:owner",
+      "workflowId": "QLlvVHiF3Wj7UUu9",
+      "projectId": "4KmSbENK2cGxsjaf"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-10T15:25:30.852Z",
+  "versionId": "09a47768-9334-49d5-b9e5-4c48a2eae6b6"
+}
